@@ -1,0 +1,25 @@
+// Copies every project that runs in the browser from its own folder into this site: node tools/sync.mjs
+// The originals stay where they are. Change a project there, then run this again.
+import { readFileSync as read, writeFileSync as write, copyFileSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SITE = join(dirname(fileURLToPath(import.meta.url)), '..'), ALL = join(SITE, '..');
+const put = (to, data) => { mkdirSync(dirname(join(SITE, to)), { recursive: true }); write(join(SITE, to), data); console.log(to); };
+const copy = (from, to) => { if (!existsSync(join(ALL, from))) throw new Error('missing: ' + from); mkdirSync(dirname(join(SITE, to)), { recursive: true }); copyFileSync(join(ALL, from), join(SITE, to)); console.log(to); };
+
+copy('twelve-past-one/index.html', 'games/twelve-past-one/index.html');
+copy('planner-2027/My 2027 planner.html', 'games/planner-2027/index.html');
+for (const g of ['art', 'blade-bastion', 'pet', 'number-hack', 'infinite-castle']) copy(`my_app/games/${g}/index.html`, `games/${g}/index.html`);
+for (const i of ['favicon.png', 'blade-bastion-icon.jpg', 'pet-icon.jpg', 'infinite-castle.jpg']) copy(`my_app/images/${i}`, `images/${i}`);
+
+// The life planner keeps its records in a Claude account. Here it has none, so it gets the same small browser storage the 2027 planner uses.
+const part = f => read(join(ALL, 'life-planner', f), 'utf8'), other = read(join(ALL, 'planner-2027/store.js'), 'utf8');
+const localDb = other.slice(other.indexOf('function localDb()'), other.indexOf('function createStore')).replace("'planner-2027'", "'life-planner'");
+if (!localDb.includes("'life-planner'")) throw new Error('planner-2027/store.js has changed: look at localDb');
+const shim = `${localDb}globalThis.claude = { use: async n => { if (n === 'db') return localDb(); if (n === 'user') return { id: async () => 'me' }; throw { code: 'unavailable' }; } };\n`;
+let page = part('index.html').replace('<link rel="stylesheet" href="styles.css">', () => `<style>\n${part('styles.css')}</style>`);
+page = page.replace('<script src="logic.js"></script>', () => `<script>\n${shim}${part('logic.js')}</script>`);
+for (const f of ['store.js', 'app.js']) page = page.replace(`<script src="${f}"></script>`, () => `<script>\n${part(f)}</script>`);
+if (/<script src=|href="styles/.test(page)) throw new Error('life-planner/index.html has a file this script does not know');
+put('games/life-planner/index.html', page);

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../images/favicon.png">
+<title>Infinite Castle</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #000; color: #f2f0ea; font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
+  #stage { position: fixed; inset: 0; overflow: hidden; cursor: pointer; }
+  video { display: block; width: 100%; height: 100%; object-fit: contain; }   /* the whole picture: filling a phone would cut the eyes at the end */
+  #play { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; padding: 0; border: 1.5px solid #fffc; border-radius: 50%; background: #000a; color: #fff; cursor: pointer; transition: opacity .35s; }
+  #play svg { display: block; width: 34px; height: 34px; margin: auto; fill: currentColor; }
+  #play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  footer { position: absolute; inset: auto 0 0; padding: 72px 20px calc(28px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(#0000, #000d 55%); transition: opacity .35s; }
+  h1, p { margin: 0; }
+  h1 { font-size: 1.5rem; }
+  p { margin-top: 4px; color: #d9d6cd; font-size: .9rem; }
+  .on footer, .on #play:not(:focus-visible) { opacity: 0; }
+  .on.wait #play { opacity: 1; animation: wait 1s infinite alternate; }   /* a slow line: more of the video is on its way */
+  @keyframes wait { to { opacity: .35; } }
+  .calm #play { animation: none !important; }
+  .calm * { transition: none !important; }
+</style>
+</head>
+<body>
+<main id="stage">
+  <video src="infinite-castle.mp4" poster="../../images/infinite-castle.jpg" playsinline preload="metadata"></video>
+  <button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+  <footer><h1></h1><p></p></footer>
+</main>
+<script>
+let set = {}; try { set = JSON.parse(localStorage.getItem("seojun-app-settings")) || {}; } catch (e) {}   // the choices made in the portfolio app
+const LANG = /^ko/i.test(set.lang || navigator.language) ? "ko" : "en";
+const TEXT = {
+  en: { name: "Infinite Castle", note: "A fan-made scene inspired by Demon Slayer", play: "Play", pause: "Pause" },
+  ko: { name: "무한성", note: "귀멸의 칼날에서 영감을 받은 팬 영상", play: "재생", pause: "멈춤" },
+}[LANG];
+const $ = s => document.querySelector(s), stage = $("#stage"), video = $("video"), button = $("#play");
+
+document.documentElement.lang = LANG; document.title = $("h1").textContent = TEXT.name; $("p").textContent = TEXT.note;
+if (set.reduce || matchMedia("(prefers-reduced-motion: reduce)").matches) document.body.classList.add("calm");
+
+function show(on) {   // the button and the words leave once the picture really moves
+  stage.classList.toggle("on", on); stage.classList.remove("wait"); button.setAttribute("aria-label", on ? TEXT.pause : TEXT.play);
+  button.querySelector("path").setAttribute("d", on ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M8 4l13 8-13 8z");
+}
+stage.addEventListener("click", () => { if (video.paused) video.play().catch(() => show(false)); else video.pause(); });
+video.addEventListener("waiting", () => stage.classList.add("wait"));
+video.addEventListener("playing", () => show(true));
+video.addEventListener("pause", () => show(false));
+video.addEventListener("ended", () => { video.load(); show(false); });   // back to the first picture, ready to play again
+show(false);
+</script>
+</body>
+</html>

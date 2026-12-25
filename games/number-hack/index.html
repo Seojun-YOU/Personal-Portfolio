@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUMBER_HACK</title>
+<style>
+  body { font-family: "Consolas", "D2Coding", "Malgun Gothic", monospace; background: #14040c; min-height: 100vh; margin: 0; overflow: hidden auto; color: #e0f7ff; display: flex; justify-content: center; }
+  /* 블레이드 러너풍 도시: city(스카이라인) -> rain(비·스피너) -> confetti -> card */
+  #city, #rain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #rain { z-index: 1; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: repeating-linear-gradient(0deg, #0000 0 2px, #0002 2px 4px),
+      radial-gradient(ellipse at 50% 55%, transparent 40%, #000a 100%); }
+  .sign { position: fixed; z-index: 1; font-weight: bold; pointer-events: none; white-space: nowrap; }
+  .sign.s1 { left: 4%; top: 26%; font-size: 30px; color: #ff2bd6; text-shadow: 0 0 6px #ff2bd6, 0 0 22px #ff2bd6; writing-mode: vertical-rl; letter-spacing: 6px; animation: flick 5s infinite; }
+  .sign.s2 { right: 5%; top: 40%; font-size: 26px; color: #00f0ff; text-shadow: 0 0 6px #00f0ff, 0 0 22px #00f0ff; border: 2px solid #00f0ff; padding: 4px 10px; box-shadow: 0 0 12px #00f0ff, inset 0 0 12px #00f0ff55; animation: flick 7s infinite 1s; }
+  .sign.s3 { right: 9%; top: 18%; font-size: 20px; color: #ff8a00; text-shadow: 0 0 6px #ff8a00, 0 0 18px #ff8a00; writing-mode: vertical-rl; animation: flick 6s infinite 2s; }
+  .sign.s4 { left: 8%; bottom: 14%; font-size: 22px; color: #facc15; text-shadow: 0 0 6px #facc15, 0 0 18px #f59e0b; animation: flick 8s infinite 3s; }
+  @keyframes flick { 0%,18%,22%,62%,64%,100% { opacity: 1; } 20%,63% { opacity: .25; } 21% { opacity: .8; } }
+  #confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+  .card { position: relative; z-index: 3; align-self: flex-start; margin-top: 60px; background: #0a1f5c; padding: 32px; box-sizing: border-box; width: 408px; max-width: calc(100vw - 24px); text-align: center;
+    border: 2px solid #00f0ff; border-radius: 4px;
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+    box-shadow: inset 0 0 24px #00f0ff55; }
+  .wrap { position: relative; z-index: 3; align-self: flex-start; margin-top: 60px; filter: drop-shadow(0 0 14px #00f0ff) drop-shadow(0 0 30px #ff2bd666); }
+  .wrap .card { margin-top: 0; }
+  @media (max-width: 480px) { .wrap { margin: 16px 0 24px; } .card { padding: 24px 16px; } }   /* a phone: the whole card fits, and one can scroll to its end */
+  h1 { margin-top: 0; font-size: 24px; letter-spacing: 3px; color: #00f0ff; text-shadow: 0 0 8px #00f0ff, 2px 0 #ff2bd6, -2px 0 #facc15aa; }
+  input { width: 120px; font-size: 20px; padding: 8px; text-align: center; border-radius: 0; border: 2px solid #ff2bd6; background: #050b2a; color: #00f0ff; font-family: inherit; outline: none; box-shadow: 0 0 10px #ff2bd688; }
+  input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } input { -moz-appearance: textfield; appearance: textfield; }
+  input:focus { box-shadow: 0 0 16px #ff2bd6; }
+  button { font-family: inherit; font-size: 16px; padding: 10px 18px; border: 2px solid #00f0ff; border-radius: 0; background: transparent; color: #00f0ff; cursor: pointer; font-weight: bold; letter-spacing: 2px; text-shadow: 0 0 6px #00f0ff; box-shadow: 0 0 10px #00f0ff88, inset 0 0 10px #00f0ff44; transition: .15s; }
+  button:hover:not(:disabled) { background: #00f0ff; color: #050b2a; text-shadow: none; box-shadow: 0 0 20px #00f0ff; }
+  button:disabled { opacity: .4; cursor: default; }
+  b#left { color: #ff2bd6; text-shadow: 0 0 8px #ff2bd6; font-size: 20px; }
+  #msg { font-size: 18px; min-height: 28px; margin: 18px 0 8px; text-shadow: 0 0 6px currentColor; }
+  .result { font-size: 34px; font-weight: bold; letter-spacing: 2px; }
+  .clear { color: #facc15; text-shadow: 0 0 10px #facc15, 0 0 24px #f59e0b; }
+  .over { color: #ef4444; text-shadow: 0 0 10px #ef4444, 0 0 24px #dc2626; animation: glitch .9s infinite steps(1); }
+  .sub { font-size: 16px; font-weight: normal; color: #e0f7ff; margin-top: 6px; text-shadow: 0 0 6px #00f0ff; }
+  #history { color: #7dd3fc; font-size: 14px; min-height: 20px; }
+  .row { display: flex; gap: 8px; justify-content: center; }
+  #range { margin: 14px 0 6px; color: #7dd3fc; font-size: 14px; letter-spacing: 1px; }
+  #range b { color: #39ff14; text-shadow: 0 0 6px #39ff14; }
+  .meter { height: 10px; border: 1px solid #00f0ff; background: #050b2a; margin: 8px 0 0; box-shadow: 0 0 8px #00f0ff55; }
+  #bar { height: 100%; width: 0; background: #00f0ff; box-shadow: 0 0 10px currentColor; transition: width .35s, background .35s; }
+  #temp { font-weight: bold; letter-spacing: 2px; margin-top: 8px; min-height: 22px; }
+  #best { color: #94a3b8; font-size: 12px; margin-top: 10px; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+  .bigarrow { position: fixed; left: 50%; width: min(70vw, 70vh); height: min(70vw, 70vh); margin-left: calc(min(70vw, 70vh) / -2); z-index: 5; pointer-events: none; opacity: .85; }
+  .bigarrow svg { width: 100%; height: 100%; overflow: visible; }
+  .bigarrow.up { top: 100%; animation: riseUp 1.1s ease-in forwards; }
+  .bigarrow.down { bottom: 100%; animation: fallDown 1.1s ease-in forwards; }
+  @keyframes riseUp { to { top: calc(min(70vw, 70vh) * -1); } }
+  @keyframes fallDown { to { bottom: calc(min(70vw, 70vh) * -1); } }
+  #hangman { width: 150px; height: 150px; display: block; margin: 0 auto 4px; }
+  #hangman .hm { display: none; fill: none; stroke: #e0f7ff; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 4px #00f0ff); }
+  #hangman .hm.on { display: inline; animation: pop .3s; }
+  #hangman.dead .hm { stroke: #ff3b3b; filter: drop-shadow(0 0 5px #ff3b3b); }
+  #hangman.dead #man { animation: swing 1.6s ease-in-out infinite; transform-origin: 100px 30px; }
+  #hangman.saved .hm { stroke: #39ff14; filter: drop-shadow(0 0 5px #39ff14); }
+  #word { font-size: 28px; letter-spacing: 8px; margin: 6px 0 0; color: #00f0ff; text-shadow: 0 0 8px #00f0ff; }
+  @keyframes pop { from { opacity: 0; transform: scale(1.3); } to { opacity: 1; transform: none; } }
+  @keyframes swing { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  @keyframes glitch { 0%,90%,100% { transform: none; } 92% { transform: translate(-3px,1px); } 95% { transform: translate(3px,-1px); } }
+</style>
+</head>
+<body>
+<canvas id="city"></canvas>
+<div class="sign s1">電脳 レプリカ</div>
+<div class="sign s2">NEON NOODLE 24H</div>
+<div class="sign s3">ヌードル</div>
+<div class="sign s4">▶ OFF-WORLD</div>
+<canvas id="rain"></canvas>
+<canvas id="confetti"></canvas>
+<div class="wrap"><div class="card">
+  <h1>🎯 NUMBER_HACK</h1>
+  <svg id="hangman" viewBox="0 0 160 160">
+    <g id="parts">
+      <path class="hm" data-n="1" d="M15 150 H85 M40 150 V15 H100"/>
+      <path class="hm" data-n="2" d="M100 15 V32 M40 40 L55 15"/>
+      <circle class="hm" data-n="3" cx="100" cy="44" r="12"/>
+      <g id="man">
+        <path class="hm" data-n="4" d="M100 56 V100"/>
+        <path class="hm" data-n="5" d="M100 66 L82 86"/>
+        <path class="hm" data-n="6" d="M100 66 L118 86"/>
+        <path class="hm" data-n="7" d="M100 100 L85 128"/>
+        <path class="hm" data-n="8" d="M100 100 L115 128"/>
+        <path id="face" class="hm" d="" style="stroke-width:2.5"/>
+      </g>
+    </g>
+  </svg>
+  <div id="word">_ _ _</div>
+  <p><span data-t="ask"></span><br><span data-t="chances"></span><b id="left">8</b><span data-t="times"></span></p>
+  <div class="row">
+    <input id="guess" type="number" min="1" max="100" placeholder="?" data-label="guess" autofocus>
+    <button id="go" data-t="go"></button>
+  </div>
+  <div id="range">RANGE <b id="lo">1</b> ~ <b id="hi">100</b></div>
+  <div class="meter"><div id="bar"></div></div>
+  <div id="temp"></div>
+  <div id="msg"></div>
+  <div id="history"></div>
+  <br>
+  <div id="best"></div>
+  <button id="reset" style="display:none" data-t="again"></button>
+</div></div>
+<script>
+  // the language chosen in the portfolio app; nothing chosen yet: the language of the device
+  let set = {}; try { set = JSON.parse(localStorage.getItem("seojun-app-settings")) || {}; } catch (e) {}
+  const LANG = /^ko/i.test(set.lang || navigator.language) ? "ko" : "en", tries = n => n + (n === 1 ? " try" : " tries");
+  const T = {
+    en: { ask: "Guess the number, 1 to 100!", chances: "Chances: ", times: "", go: "Enter", again: "Play again", guess: "Your guess",
+      best: n => `🏆 BEST: cleared in ${tries(n)}`, record: "  ✨ NEW RECORD!", was: n => `The answer was ${n}`, got: n => `You got it in ${tries(n)}!`,
+      range: "Enter a number from 1 to 100.", tried: "Tries: ", up: "⬆️ UP! It's a bigger number.", down: "⬇️ DOWN! It's a smaller number." },
+    ko: { ask: "1 ~ 100 사이의 숫자를 맞춰보세요!", chances: "기회: ", times: "번", go: "확인", again: "다시 하기", guess: "숫자 입력",
+      best: n => `🏆 BEST: ${n}번 만에 클리어`, record: "  ✨ NEW RECORD!", was: n => `정답은 ${n}`, got: n => `${n}번 만에 맞췄어요!`,
+      range: "1~100 사이 숫자를 입력하세요.", tried: "시도: ", up: "⬆️ UP! 더 큰 수예요.", down: "⬇️ DOWN! 더 작은 수예요." }
+  }[LANG];
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T[e.dataset.t]; });
+  document.querySelectorAll("[data-label]").forEach(e => e.setAttribute("aria-label", T[e.dataset.label]));
+  const MAX_TRIES = 8;
+  let answer, left, over, guesses;
+  const $ = id => document.getElementById(id);
+
+
+  // ---- 효과음 (WebAudio, 외부 파일 없음) ----
+  let ac;
+  function beep(f, d = 0.12, type = "square", t0 = 0, vol = 0.05) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + t0;
+      o.type = type; o.frequency.value = f; o.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+  const sfx = {
+    up:   () => { beep(440, .1); beep(660, .12, "square", .09); },
+    down: () => { beep(660, .1); beep(440, .12, "square", .09); },
+    win:  () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .25, "triangle", i * .1, .07)),
+    lose: () => { beep(220, .3, "sawtooth", 0, .07); beep(110, .5, "sawtooth", .25, .07); }
+  };
+
+  // ---- 거대 화살표 ----
+  function bigArrow(up) {
+    const color = up ? "#39ff14" : "#ff2bd6";
+    const d = document.createElement("div");
+    d.className = "bigarrow " + (up ? "up" : "down");
+    d.innerHTML = `<svg viewBox="0 0 100 100" style="filter: drop-shadow(0 0 6px ${color}) drop-shadow(0 0 18px ${color})">
+      <polygon points="${up ? "50,2 96,52 66,52 66,98 34,98 34,52 4,52" : "50,98 96,48 66,48 66,2 34,2 34,48 4,48"}" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+    d.addEventListener("animationend", () => d.remove());
+    document.body.appendChild(d);
+  }
+
+  // ---- 온도 힌트 ----
+  const TEMPS = [[3, "🔥 BURNING", "#ff3b3b"], [10, "♨️ HOT", "#ff8a00"], [20, "WARM", "#facc15"], [40, "COLD", "#38bdf8"], [999, "❄️ FREEZING", "#a5b4fc"]];
+  let lo, hi;
+  const best = () => parseInt(localStorage.getItem("numgame_best") || "0", 10);
+  function showBest() { $("best").textContent = best() ? T.best(best()) : ""; }
+
+  // ---- confetti: 카드 뒤에서 위로 발사 후 사방으로 흩어짐 ----
+  const cv = $("confetti"), ctx = cv.getContext("2d");
+  let parts = [], raf = null;
+  const COLORS = ["#00f0ff","#ff2bd6","#facc15","#39ff14","#b026ff","#ffffff"];
+  function resize() { cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener("resize", resize); resize();
+
+  function burst() {
+    const r = document.querySelector(".card").getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height * 0.45;
+    for (let i = 0; i < 160; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 0.7;   // 위쪽으로 발사
+      const v = 14 + Math.random() * 14;
+      parts.push({ x: x + (Math.random() - 0.5) * r.width * 0.6, y,
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+        w: 6 + Math.random() * 6, h: 3 + Math.random() * 5,
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        spread: (Math.random() - 0.5) * 0.9, life: 0 });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => {
+      p.life++;
+      p.vx += p.spread * 0.35;          // 정점 근처에서 좌우로 퍼짐
+      p.vx *= 0.985; p.vy += 0.45;      // 중력
+      p.vy *= 0.985;
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    parts = parts.filter(p => p.y < cv.height + 20);
+    raf = parts.length ? requestAnimationFrame(tick) : null;
+    if (!raf) ctx.clearRect(0, 0, cv.width, cv.height);
+  }
+  let timer = null;
+  function celebrate() { stopCelebrate(); burst(); timer = setInterval(burst, 700); }   // 리셋 전까지 계속
+  function stopCelebrate() { clearInterval(timer); timer = null; }
+
+  // ---- 행맨 ----
+  function drawHangman(n) {
+    document.querySelectorAll("#hangman .hm[data-n]").forEach(el => el.classList.toggle("on", +el.dataset.n <= n));
+  }
+  function resetHangman() {
+    const h = $("hangman"); h.classList.remove("dead", "saved"); drawHangman(0);
+    $("face").classList.remove("on"); $("word").textContent = "_ _ _";
+  }
+  function endHangman(win) {
+    const h = $("hangman");
+    $("word").textContent = String(answer).padStart(3, "0").split("").join(" ");
+    if (win) {
+      h.classList.add("saved"); drawHangman(8);          // 구출: 사람은 완성, 초록빛
+      $("face").setAttribute("d", "M95 42 h.1 M105 42 h.1 M94 48 Q100 54 106 48"); $("face").classList.add("on");
+    } else {
+      h.classList.add("dead");
+      $("face").setAttribute("d", "M94 40 l4 4 m0 -4 l-4 4 M102 40 l4 4 m0 -4 l-4 4"); $("face").classList.add("on");
+    }
+  }
+
+  function start() {
+    answer = Math.floor(Math.random() * 100) + 1;
+    stopCelebrate(); parts = []; resetHangman();
+    lo = 1; hi = 100; $("lo").textContent = lo; $("hi").textContent = hi;
+    $("bar").style.width = "0"; $("temp").textContent = ""; showBest();
+    left = MAX_TRIES; over = false; guesses = [];
+    $("left").textContent = left;
+    $("msg").textContent = "";
+    $("history").textContent = "";
+    $("reset").style.display = "none";
+    $("guess").value = ""; $("guess").disabled = false; $("go").disabled = false;
+    $("guess").focus();
+  }
+
+  function finish(win) {
+    over = true;
+    endHangman(win);
+    if (win) {
+      celebrate(); sfx.win();
+      if (!best() || guesses.length < best()) { localStorage.setItem("numgame_best", guesses.length); showBest(); $("best").textContent += T.record; }
+    } else sfx.lose();
+    $("msg").innerHTML = win
+      ? `<div class="result clear">🎉 CLEAR! 🎉</div><div class="sub">${T.was(answer)}<br>${T.got(guesses.length)}</div>`
+      : `<div class="result over">GAME OVER</div><div class="sub">${T.was(answer)}</div>`;
+    $("guess").disabled = true; $("go").disabled = true;
+    $("reset").style.display = "inline-block";
+  }
+
+  function check() {
+    if (over) return;
+    const n = parseInt($("guess").value, 10);
+    if (isNaN(n) || n < 1 || n > 100) { $("msg").textContent = T.range; return; }
+    left--; guesses.push(n);
+    $("left").textContent = left;
+    $("history").textContent = T.tried + guesses.join(", ");
+    $("guess").value = ""; $("guess").focus();
+    if (n !== answer) drawHangman(MAX_TRIES - left);
+    if (n === answer) finish(true);
+    else if (left === 0) finish(false);
+    else {
+      const up = n < answer;
+      if (up) lo = Math.max(lo, n + 1); else hi = Math.min(hi, n - 1);
+      $("lo").textContent = lo; $("hi").textContent = hi;
+      const d = Math.abs(n - answer), t = TEMPS.find(x => d <= x[0]);
+      $("bar").style.width = Math.max(4, 100 - d) + "%"; $("bar").style.background = t[2]; $("bar").style.color = t[2];
+      $("temp").textContent = t[1]; $("temp").style.color = t[2];
+      $("msg").textContent = up ? T.up : T.down;
+      up ? sfx.up() : sfx.down();
+      bigArrow(up);
+      const c = document.querySelector(".card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+    }
+  }
+
+  $("go").onclick = check;
+  $("guess").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  $("reset").onclick = start;
+  start();
+</script>
+<script>
+  // ---- 블레이드 러너풍 배경 ----
+  (() => {
+    const city = document.getElementById("city"), cc = city.getContext("2d");
+    const rain = document.getElementById("rain"), rc = rain.getContext("2d");
+    let W, H, drops = [], spinner = null, nextSpin = 3000;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    function drawCity() {
+      seed = 7;
+      cc.clearRect(0, 0, W, H);
+      const sky = cc.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#0d0208"); sky.addColorStop(.35, "#3a0618");
+      sky.addColorStop(.6, "#800020"); sky.addColorStop(.82, "#e8541a"); sky.addColorStop(1, "#ffb347");
+      cc.fillStyle = sky; cc.fillRect(0, 0, W, H);
+      // 매연 구름
+      for (let i = 0; i < 14; i++) {
+        const g = cc.createRadialGradient(rnd()*W, rnd()*H*.5, 0, rnd()*W, rnd()*H*.5, 200);
+        const x = rnd()*W, y = rnd()*H*.55, r = 150 + rnd()*250;
+        const gg = cc.createRadialGradient(x, y, 0, x, y, r);
+        gg.addColorStop(0, "rgba(120,30,50,.22)"); gg.addColorStop(1, "rgba(120,30,50,0)");
+        cc.fillStyle = gg; cc.fillRect(x - r, y - r, r*2, r*2);
+      }
+      // 3겹 스카이라인 (뒤로 갈수록 안개에 가려짐)
+      const layers = [
+        { base: .78, minH: .12, maxH: .34, w: [40, 90], col: "#5a1230", win: .10, haze: .55 },
+        { base: .86, minH: .14, maxH: .46, w: [50, 110], col: "#2a0a1c", win: .16, haze: .3 },
+        { base: 1.0, minH: .18, maxH: .62, w: [60, 140], col: "#0c0309", win: .22, haze: 0 }
+      ];
+      layers.forEach((L, li) => {
+        let x = -20;
+        while (x < W) {
+          const bw = L.w[0] + rnd() * (L.w[1] - L.w[0]);
+          const bh = H * (L.minH + rnd() * (L.maxH - L.minH));
+          const top = H * L.base - bh;
+          cc.fillStyle = L.col; cc.fillRect(x, top, bw, H);
+          if (rnd() < .4) cc.fillRect(x + bw*.3, top - 14 - rnd()*30, bw*.12, 40);    // 안테나
+          for (let wy = top + 8; wy < H * L.base; wy += 9) for (let wx = x + 5; wx < x + bw - 5; wx += 8) {
+            if (rnd() < L.win) {
+              cc.fillStyle = ["#ffb347","#ffd98a","#00f0ff","#ff2bd6"][Math.floor(rnd()*4)];
+              cc.globalAlpha = .5 + rnd()*.5; cc.fillRect(wx, wy, 3, 4); cc.globalAlpha = 1;
+            }
+          }
+          x += bw + rnd() * 6;
+        }
+        if (li === 0) {   // 계단식 피라미드 타워 (멀리 왼쪽)
+          const bx = W * .22, bw = 200, by = H * .8;
+          cc.fillStyle = "#4a0f28";
+          [[1, 0], [.8, 40], [.6, 80], [.4, 120], [.2, 150]].forEach(([f, o]) => cc.fillRect(bx + bw*(1-f)/2, by - 150 - o + 30, bw*f, 60));
+          cc.fillStyle = "#ffb347"; cc.globalAlpha = .6; cc.fillRect(bx + bw/2 - 2, by - 340, 4, 30); cc.globalAlpha = 1;
+        }
+        // 층 사이 안개
+        const f = cc.createLinearGradient(0, H*L.base - H*.3, 0, H*L.base + 10);
+        f.addColorStop(0, "rgba(255,120,60,0)"); f.addColorStop(1, `rgba(255,120,60,${L.haze * .35})`);
+        cc.fillStyle = f; cc.fillRect(0, H*L.base - H*.3, W, H*.3 + 10);
+      });
+      // 바닥 젖은 거리 반사광
+      const wet = cc.createLinearGradient(0, H*.9, 0, H);
+      wet.addColorStop(0, "rgba(255,43,214,0)"); wet.addColorStop(1, "rgba(0,240,255,.25)");
+      cc.fillStyle = wet; cc.fillRect(0, H*.9, W, H*.1);
+    }
+
+    function resize() {
+      W = city.width = rain.width = innerWidth; H = city.height = rain.height = innerHeight;
+      drops = Array.from({ length: Math.min(260, Math.floor(W / 6)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H, l: 10 + Math.random() * 18, v: 14 + Math.random() * 12 }));
+      drawCity();
+    }
+    addEventListener("resize", resize); resize();
+
+    let last = performance.now();
+    function frame(t) {
+      const dt = t - last; last = t;
+      rc.clearRect(0, 0, W, H);
+      // 비
+      rc.strokeStyle = "rgba(170,210,255,.35)"; rc.lineWidth = 1; rc.beginPath();
+      drops.forEach(d => {
+        rc.moveTo(d.x, d.y); rc.lineTo(d.x - d.l * .25, d.y + d.l);
+        d.y += d.v; d.x -= d.v * .25;
+        if (d.y > H) { d.y = -20; d.x = Math.random() * (W + 100); }
+      });
+      rc.stroke();
+      // 스피너(날아다니는 차)
+      nextSpin -= dt;
+      if (!spinner && nextSpin <= 0) {
+        const dir = Math.random() < .5 ? 1 : -1;
+        spinner = { x: dir > 0 ? -80 : W + 80, y: H * (.12 + Math.random() * .3), v: dir * (2.5 + Math.random() * 2), s: .6 + Math.random() * .6 };
+      }
+      if (spinner) {
+        const sp = spinner, dir = Math.sign(sp.v);
+        sp.x += sp.v;
+        rc.save(); rc.translate(sp.x, sp.y); rc.scale(sp.s * dir, sp.s);
+        const beam = rc.createLinearGradient(0, 0, 220, 60);
+        beam.addColorStop(0, "rgba(255,240,200,.35)"); beam.addColorStop(1, "rgba(255,240,200,0)");
+        rc.fillStyle = beam; rc.beginPath(); rc.moveTo(30, 2); rc.lineTo(240, -20); rc.lineTo(240, 90); rc.closePath(); rc.fill();
+        rc.fillStyle = "#06020a"; rc.beginPath(); rc.ellipse(0, 0, 32, 9, 0, 0, 6.3); rc.fill();
+        rc.fillRect(-10, -14, 22, 8);
+        rc.fillStyle = (Math.floor(t / 300) % 2) ? "#ff3b3b" : "#550000"; rc.fillRect(-34, -2, 5, 5);
+        rc.fillStyle = (Math.floor(t / 450) % 2) ? "#ffffff" : "#444"; rc.fillRect(30, -2, 4, 4);
+        rc.restore();
+        if (sp.x < -200 || sp.x > W + 200) { spinner = null; nextSpin = 6000 + Math.random() * 9000; }
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>
