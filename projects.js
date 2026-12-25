@@ -18,6 +18,15 @@ const GROUPS = [
 ];
 const PROJECTS = [
   {
+    id: "doorward", group: "personal", name: "Doorward", sub: "2026.12 · 3D 게임", emblem: "문",
+    meta: "2026년 12월 · 3D 이야기 게임 · 영어", subtitle: "바람이 돌아서자, 모든 집의 문이 바람을 맞게 되었다",
+    thumb: "images/doorward.jpg", thumbAlt: "해 질 녘 사막 길 한가운데 서 있는 파란 문과 그 앞에 선 사람들",
+    action: "오픈월드 어드벤처를 기획하고 그 첫 저녁을 3인칭 게임으로 만들었습니다. 바람이 거세지기까지 게임 속 시간으로 40분이 있고, 무엇을 하든 몇 분이 드는지 버튼에 적혀 있습니다. 지형과 사람, 소리는 모두 그림 파일이나 음악 파일 없이 코드가 만듭니다.",
+    result: "저녁을 끝내는 네 가지 방법과 저마다 다른 밤과 아침. 첫 저녁과 이튿날 아침까지 플레이할 수 있고, 가능한 저녁을 모두 거쳐 보는 **자동 테스트 45개**로 확인합니다.",
+    tags: ["JavaScript", "Three.js", "Web Audio"], play: "games/doorward/", playLabel: "브라우저에서 플레이",
+    game: "길 위로 올라온 문을 안에서 누가 두드립니다. 바람이 거세지기 전 게임 속 40분 동안 묻고, 살피고, 문을 어떻게 할지 정하는 이야기 게임. 10분쯤 걸립니다. 영어이고 터치로도 조작되며, 소리를 켜는 것이 좋습니다."
+  },
+  {
     id: "cala-citra", group: "personal", name: "Cala Citra", sub: "2026.12 · 3D 게임", emblem: "CC",
     meta: "2026년 12월 · 3D 경영 시뮬레이션 · 영어", subtitle: "레몬 한 알에서 시작해 언덕 전체가 스스로 움직일 때까지",
     thumb: "images/cala-citra.jpg", thumbAlt: "언덕의 계단식 감귤밭 아래로 작업장과 가판대, 부두가 보이는 게임 화면",
