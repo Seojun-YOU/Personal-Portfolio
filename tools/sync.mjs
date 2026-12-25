@@ -8,7 +8,7 @@ const SITE = join(dirname(fileURLToPath(import.meta.url)), '..'), ALL = join(SIT
 const put = (to, data) => { mkdirSync(dirname(join(SITE, to)), { recursive: true }); write(join(SITE, to), data); console.log(to); };
 const copy = (from, to) => { if (!existsSync(join(ALL, from))) throw new Error('missing: ' + from); mkdirSync(dirname(join(SITE, to)), { recursive: true }); copyFileSync(join(ALL, from), join(SITE, to)); console.log(to); };
 
-copy('twelve-past-one/index.html', 'games/twelve-past-one/index.html');
+copy('Horror Game/index.html', 'games/twelve-past-one/index.html');
 copy('planner-2027/My 2027 planner.html', 'games/planner-2027/index.html');
 for (const g of ['art', 'blade-bastion', 'pet', 'number-hack', 'infinite-castle']) copy(`my_app/games/${g}/index.html`, `games/${g}/index.html`);
 for (const i of ['favicon.png', 'blade-bastion-icon.jpg', 'pet-icon.jpg', 'infinite-castle.jpg']) copy(`my_app/images/${i}`, `images/${i}`);
