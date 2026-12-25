@@ -10,8 +10,8 @@ const copy = (from, to) => { if (!existsSync(join(ALL, from))) throw new Error('
 
 copy('Horror Game/index.html', 'games/twelve-past-one/index.html');
 copy('planner-2027/My 2027 planner.html', 'games/planner-2027/index.html');
-for (const g of ['art', 'blade-bastion', 'pet', 'number-hack', 'infinite-castle']) copy(`my_app/games/${g}/index.html`, `games/${g}/index.html`);
-for (const i of ['favicon.png', 'blade-bastion-icon.jpg', 'pet-icon.jpg', 'infinite-castle.jpg']) copy(`my_app/images/${i}`, `images/${i}`);
+for (const g of ['art', 'blade-bastion', 'pet', 'number-hack', 'infinite-castle']) put(`games/${g}/index.html`, read(join(ALL, `my_app/games/${g}/index.html`), 'utf8').replace(/images\/(games|projects)\//g, 'images/'));   // this site keeps its pictures in one folder
+for (const i of ['favicon.png', 'games/blade-bastion-icon.jpg', 'games/pet-icon.jpg', 'projects/infinite-castle.jpg']) copy(`my_app/images/${i}`, `images/${i.split('/').pop()}`);
 
 // The life planner keeps its records in a Claude account. Here it has none, so it gets the same small browser storage the 2027 planner uses.
 const part = f => read(join(ALL, 'life-planner', f), 'utf8'), other = read(join(ALL, 'planner-2027/store.js'), 'utf8');
