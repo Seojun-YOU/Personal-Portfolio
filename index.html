@@ -508,6 +508,8 @@ a.shot:hover{transform:translateY(-4px);box-shadow:0 0 44px rgba(255,215,0,.35),
 .pc-more:hover{color:var(--gold)}
 .gh-title{font-family:var(--head);font-weight:500;font-size:clamp(28px,3vw,40px);color:var(--gold);margin-top:88px}
 @media(max-width:640px){.pcards{grid-template-columns:1fr}.mw-side-g{display:none}}
+/* 대표 프로젝트가 네 개일 때: 하나만 아랫줄에 남지 않게 둘씩 */
+@media(min-width:641px){#featured-list:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}#featured-list:has(>:nth-child(4):last-child) .pcard>img{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){.macwin[open]{animation:none}.folder .fi{transition:none}}
 
 /* ---------- games ---------- */
@@ -662,7 +664,7 @@ footer .wrap{max-width:1160px;border-top:1px solid rgba(255,255,255,.25);padding
 <section class="tile dark" id="featured" aria-label="대표 프로젝트">
   <div class="wrap wide">
     <p class="eyebrow rv">대표 프로젝트</p>
-    <h2 class="display-lg rv" style="margin-top:6px">먼저 이 세 가지를 보세요.</h2>
+    <h2 class="display-lg rv" style="margin-top:6px">먼저 이 네 가지를 보세요.</h2>
     <div class="pcards rv" id="featured-list"></div>
   </div>
 </section>

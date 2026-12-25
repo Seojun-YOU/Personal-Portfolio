@@ -18,6 +18,16 @@ const GROUPS = [
 ];
 const PROJECTS = [
   {
+    id: "cala-citra", group: "personal", name: "Cala Citra", sub: "2026.12 · 3D 게임", emblem: "CC",
+    meta: "2026년 12월 · 3D 경영 시뮬레이션 · 영어", subtitle: "레몬 한 알에서 시작해 언덕 전체가 스스로 움직일 때까지",
+    thumb: "images/cala-citra.jpg", thumbAlt: "언덕의 계단식 감귤밭 아래로 작업장과 가판대, 부두가 보이는 게임 화면",
+    action: "버려진 감귤 농장을 물려받아 1인칭으로 따고, 짜고, 파는 게임을 만들었습니다. 번 돈으로 수로와 물레방아, 갈매기 일꾼을 들이면 손으로 하던 일이 하나씩 저절로 돌아갑니다. 모든 모양과 소리는 그림 파일이나 음악 파일 없이 코드가 만듭니다.",
+    result: "여섯 장, 장비 32가지 118단계, 엔딩까지 약 75분. 과일 한 알, 동전 한 닢까지 맞는 장부와 처음부터 엔딩까지의 플레이를 **자동 테스트 289개**로 확인합니다.",
+    tags: ["TypeScript", "Three.js", "Rapier", "Preact"], play: "games/cala-citra/", playLabel: "브라우저에서 플레이",
+    featured: "손으로 따던 레몬밭이 스스로 돌아가는 언덕이 되는 3D 경영 게임",
+    game: "레몬을 따서 레모네이드로 팔고, 수로와 갈매기로 자동화하는 1인칭 경영 게임. 소리가 나옵니다. 키보드와 마우스가 있는 컴퓨터가 필요합니다."
+  },
+  {
     id: "twelve-past-one", group: "personal", name: "Twelve Past One", sub: "2026.12 · 3D 게임", emblem: "12",
     meta: "2026년 12월 · 3D 공포 방 탈출 · 영어", subtitle: "탁자 위의 모형이 바로 내가 갇힌 방",
     thumb: "images/twelve-past-one.jpg", thumbAlt: "어두운 작업실 구석, 천을 뒤집어쓴 형체가 서 있는 게임 화면",
