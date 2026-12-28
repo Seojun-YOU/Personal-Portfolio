@@ -19,6 +19,15 @@ const GROUPS = [
 ];
 const PROJECTS = [
   {
+    id: "irwol", group: "personal", name: "일월", sub: "2026.12 · 3D 작품", emblem: "明",
+    meta: "2026년 12월 · 움직이는 3D 그림 · 한국어, 영어", subtitle: "병풍 속 해와 달이 처음으로 만나는 순간",
+    thumb: "images/irwol.jpg", thumbAlt: "해가 거의 가려진 하늘 아래, 왼쪽은 금빛 선만 남고 오른쪽은 아직 색이 남아 있는 일월오봉도",
+    action: "조선 임금의 자리 뒤에 놓이던 병풍 일월오봉도를 3D로 만들었습니다. 길게 누르면 해와 달이 만나 일식이 일어납니다. 달그림자가 지나간 자리에는 금빛 선만 남고, 검은 해 둘레에는 1395년에 돌에 새긴 별 지도를 본뜬 하늘이 그려집니다. 움직이는 그림과 소리는 모두 그림 파일이나 음악 파일 없이 코드가 만듭니다.",
+    result: "해와 달이 만나고 자리를 바꾸기까지 **57초**. 파일 하나로 되어 있고, 폰과 컴퓨터 화면에 맞게 그려집니다. 작품 안에 적은 역사와 천문 이야기는 출처를 확인해 정리했습니다.",
+    tags: ["JavaScript", "Three.js", "GLSL", "Web Audio"], play: "games/irwol/", playLabel: "작품 보기",
+    en: { name: "Irwol", sub: "2026.12 · 3D artwork", meta: "December 2026 · A 3D painting that moves · Korean and English", subtitle: "The moment the sun and moon of a folding screen first meet", thumbAlt: "The Sun, Moon and Five Peaks under a sun that is almost covered: on the left only gold lines are left, on the right the colours are still there", action: "I made a 3D version of the Sun, Moon and Five Peaks, the screen that stood behind the throne of the Joseon kings. Press and hold, and the sun and moon meet in an eclipse. Where the moon's shadow has passed only gold lines are left, and a sky drawn after the star map carved in stone in 1395 appears around the black sun. Code makes all of the moving picture and the sound, with no picture or music files.", result: "**57 seconds** for the sun and moon to meet and change places. It is a single file that fits itself to phone and computer screens. The history and astronomy told in the piece were checked against their sources.", playLabel: "See the piece" }
+  },
+  {
     id: "doorward", group: "personal", name: "Doorward", sub: "2026.12 · 3D 게임", emblem: "문",
     meta: "2026년 12월 · 3D 이야기 게임 · 영어", subtitle: "바람이 돌아서자, 모든 집의 문이 바람을 맞게 되었다",
     thumb: "images/doorward.jpg", thumbAlt: "해 질 녘 사막 길 한가운데 서 있는 파란 문과 그 앞에 선 사람들",
