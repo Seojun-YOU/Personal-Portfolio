@@ -19,6 +19,15 @@ const GROUPS = [
 ];
 const PROJECTS = [
   {
+    id: "tokyo-night", group: "personal", name: "도쿄역, 0시 17분", sub: "2026.12 · 3D 영상", emblem: "東",
+    meta: "2026년 12월 · 3D 영상과 그림", subtitle: "비 갠 밤 승강장을 지나가는 전철, 4초",
+    thumb: "images/tokyo-night.jpg", thumbAlt: "비에 젖은 밤 승강장 옆으로 흐릿하게 지나가는 주황 줄무늬 전철과 東京 표지판",
+    action: "사진처럼 보이는 밤의 승강장을 Claude와 함께 Blender로 만들었습니다. 전철과 승강장, 표지판, 뒤편의 도시는 이 장면을 위해 코드로 만들었고, 빛과 바닥 재질, 미끄럼 주의 표지판은 Poly Haven의 무료 자료를 썼습니다. 바퀴 소리는 장면 속 바퀴가 레일 이음매를 지나는 순간에 맞춰 코드로 만들었습니다.",
+    result: "소리가 있는 **4초 영상**(1920 × 1080)과 정지 그림 한 장(2560 × 1440). 도쿄역의 분위기를 본뜬 장면이며 실제 승강장과는 다릅니다.",
+    tags: ["Blender", "Python", "Claude"], play: "games/tokyo-night/", playLabel: "영상 보기",
+    en: { name: "Tokyo Station, 0:17", sub: "2026.12 · 3D video", meta: "December 2026 · 3D film and still", subtitle: "Four seconds of a train passing a platform after rain", thumbAlt: "An orange-striped train blurring past a wet platform at night, with a Tokyo station sign", action: "A night platform made to look like a photograph, built in Blender with Claude. Code made the train, platform, signs and the city behind for this scene; the light, ground textures and wet-floor sign are free material from Poly Haven. The wheel sounds are also made by code, timed to the moment the wheels in the scene cross a rail joint.", result: "A **4-second film** with sound (1920 × 1080) and one still (2560 × 1440). It is in the style of Tokyo Station, not a copy of the real platform.", playLabel: "Watch the video" }
+  },
+  {
     id: "irwol", group: "personal", name: "일월", sub: "2026.12 · 3D 작품", emblem: "明",
     meta: "2026년 12월 · 움직이는 3D 그림 · 한국어, 영어", subtitle: "병풍 속 해와 달이 처음으로 만나는 순간",
     thumb: "images/irwol.jpg", thumbAlt: "해가 거의 가려진 하늘 아래, 왼쪽은 금빛 선만 남고 오른쪽은 아직 색이 남아 있는 일월오봉도",

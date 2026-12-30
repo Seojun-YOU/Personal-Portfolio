@@ -15,6 +15,8 @@ folder('lemon_game/dist', 'games/cala-citra');   // npm run build in lemon_game
 copy('Horror Game/index.html', 'games/twelve-past-one/index.html');
 copy('Open World Game/index.html', 'games/doorward/index.html');
 copy('irwol/index.html', 'games/irwol/index.html');   // node build.mjs in irwol
+for (const f of ['index.html', 'tokyo-night.mp4', 'tokyo-night-still.jpg']) copy(`photoreal-shot/shots/tokyo-night/page/${f}`, `games/tokyo-night/${f}`);
+copy('photoreal-shot/shots/tokyo-night/page/tokyo-night.jpg', 'images/tokyo-night.jpg');
 copy('planner-2027/My 2027 planner.html', 'games/planner-2027/index.html');
 for (const g of ['art', 'blade-bastion', 'pet', 'number-hack', 'infinite-castle']) put(`games/${g}/index.html`, read(join(ALL, `my_app/games/${g}/index.html`), 'utf8').replace(/images\/(games|projects)\//g, 'images/'));   // this site keeps its pictures in one folder
 for (const i of ['favicon.png', 'games/blade-bastion-icon.jpg', 'games/pet-icon.jpg', 'projects/infinite-castle.jpg']) copy(`my_app/images/${i}`, `images/${i.split('/').pop()}`);
